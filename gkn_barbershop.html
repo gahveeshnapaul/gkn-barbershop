@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GKN barbershop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+  <!-- Navbar -->
+  <nav class="bg-black text-white p-4 flex justify-between">
+    <h1 class="text-xl font-bold">GKN Barbershop</h1>
+    <div class="space-x-2">
+      <a href="#booking" class="bg-white text-black px-4 py-1 rounded">Book Now</a>
+      <a href="https://wa.me/23054748335" target="_blank" class="bg-green-500 px-4 py-1 rounded">WhatsApp</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="text-center py-20 bg-gray-900 text-white">
+    <h2 class="text-4xl font-bold mb-4">Fresh Cuts. Blurry Fades.</h2>
+    <p class="mb-6">Book your haircut in seconds</p>
+    <a href="#booking" class="bg-white text-black px-6 py-2 rounded">Book Appointment</a>
+  </section>
+
+  <!-- Services -->
+  <section class="p-10 text-center">
+    <h2 class="text-2xl font-bold mb-6">Our Services</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-4 rounded shadow">
+        <h3 class="font-bold">Haircut</h3>
+        <p>Rs 150</p>
+      </div>
+      <div class="bg-white p-4 rounded shadow">
+        <h3 class="font-bold">Beard Trim</h3>
+        <p>Rs 50</p>
+      </div>
+      <div class="bg-white p-4 rounded shadow">
+        <h3 class="font-bold">Full Service</h3>
+        <p>Rs 175</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking Form -->
+  <section id="booking" class="p-10 bg-gray-200">
+    <h2 class="text-2xl font-bold text-center mb-6">Book Appointment</h2>
+
+    <form id="bookingForm" class="max-w-md mx-auto bg-white p-6 rounded shadow space-y-4">
+      <input type="text" id="name" placeholder="Your Name" class="w-full p-2 border rounded" required>
+      <input type="tel" id="phone" placeholder="Phone Number" class="w-full p-2 border rounded" required>
+      <input type="email" id="email" placeholder="Email Address" class="w-full p-2 border rounded" required>
+      
+      <select id="service" class="w-full p-2 border rounded" required>
+        <option value="">Select Service</option>
+        <option>Haircut</option>
+        <option>Beard Trim</option>
+        <option>Full Service</option>
+      </select>
+
+      <input type="date" id="date" class="w-full p-2 border rounded" required>
+      
+      <!-- Time Slots -->
+      <select id="time" class="w-full p-2 border rounded" required>
+        <option value="">Select Time</option>
+      </select>
+
+      <button type="submit" class="w-full bg-black text-white p-2 rounded">Confirm Booking</button>
+    </form>
+
+    <p id="successMessage" class="text-green-600 text-center mt-4 hidden">Booking successful!</p>
+  </section>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const message = document.getElementById('successMessage');
+    const timeSelect = document.getElementById('time');
+
+    // Generate time slots (9 AM - 6 PM)
+    const times = [];
+    for (let i = 9; i <= 18; i++) {
+      times.push(i + ':00');
+    }
+
+    function loadAvailableSlots(date) {
+      const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+      timeSelect.innerHTML = '<option value="">Select Time</option>';
+
+      const bookedTimes = bookings
+        .filter(b => b.date === date)
+        .map(b => b.time);
+
+      times.forEach(t => {
+        if (!bookedTimes.includes(t)) {
+          const option = document.createElement('option');
+          option.value = t;
+          option.textContent = t;
+          timeSelect.appendChild(option);
+        }
+      });
+    }
+
+    document.getElementById('date').addEventListener('change', function() {
+      loadAvailableSlots(this.value);
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const booking = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        service: document.getElementById('service').value,
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value
+      };
+
+      // Save booking locally
+      const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+      bookings.push(booking);
+      localStorage.setItem('bookings', JSON.stringify(bookings));
+
+      // Send WhatsApp booking directly
+      const whatsappMessage = `Hello, new booking:%0AName: ${booking.name}%0APhone: ${booking.phone}%0AService: ${booking.service}%0ADate: ${booking.date}%0ATime: ${booking.time}`;
+      window.open(`https://wa.me/23054748335?text=${whatsappMessage}`, '_blank');
+
+      message.classList.remove('hidden');
+      form.reset();
+    });
+  </script>
+
+</body>
+</html>
